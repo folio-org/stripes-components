@@ -36,7 +36,7 @@
   display: flex;
   flex-direction: column;
   top: calc(var(--gutter-static) * 2);
-  background-color: #fff;
+  background-color: var(--bg);
   max-height: calc(100% - var(--gutter-static) * 3);
   width: calc(100% - (var(--gutter) * 2));
   overflow: hidden;
@@ -144,6 +144,10 @@
 
 .entered {
   background-color: rgba(0 0 0 / 20%);
+
+  @media (prefers-color-scheme: dark) {
+    background-color: rgba(0 0 0 / 50%);
+  }
 
   & .modal {
     transform: translateY(0);
