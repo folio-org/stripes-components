@@ -4,7 +4,13 @@
 * Default styling
 */
 :root {
-  --link-color-hover: #c5d8f7;
+  --link-color-hover: #23385a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --link-color-hover: #c5d8f7;
+  }
 }
 
 .button {
@@ -240,8 +246,13 @@
   }
 
   &[disabled], &[aria-disabled="true"] {
-    background-color: #555;
-    border-color: #555;
+    background-color: #ccc;
+    border-color: #ccc;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: #555;
+      border-color: #555;
+    }
     color: var(--color-text);
     transition: opacity ease-in-out 500ms;
     pointer-events: none;

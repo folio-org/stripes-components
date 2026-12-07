@@ -43,7 +43,7 @@ html {
     sans-serif;
   color: var(--color-text);
   background-color: var(--bg);
-  color-scheme: dark;
+  color-scheme: light dark;
   letter-spacing: 0.04em;
   -webkit-font-smoothing: antialiased;
 }

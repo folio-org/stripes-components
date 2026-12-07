@@ -6,13 +6,21 @@
 
 :root {
   --link-color-default: var(--color-link);
-  --link-border-color-default: #3a4a66;
-  --link-color-hover: #c5d8f7;
+  --link-border-color-default: #d7dfeb;
+  --link-color-hover: #23385a;
   --link-color-active: var(--color-text);
   --link-color-visited: var(--color-link-visited);
-  --link-border-color-focus: #8ab4f8;
+  --link-border-color-focus: #3b5f9a;
   --link-box-shadow-focus: 0 0 0 3px var(--color-fill-focus);
   --link-box-shadow-current: 0 0 0 1px currentcolor;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --link-border-color-default: #3a4a66;
+    --link-color-hover: #c5d8f7;
+    --link-border-color-focus: #8ab4f8;
+  }
 }
 
 .root {
