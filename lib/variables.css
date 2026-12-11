@@ -115,6 +115,8 @@
     --color-icon: rgba(255 255 255 / 70%);
     --color-link: #8ab4f8;
     --color-link-visited: #b9a3f5;
+    --color-link-current: #333;
+    --color-link-visited-current: #333;
     --color-fill: rgba(255 255 255 / 5%);
     --color-fill-table-row-odd: rgba(255 255 255 / 10%);
     --color-fill-table-row-even: rgba(255 255 255 / 5%);
