@@ -195,18 +195,85 @@ When using `pureRows`:
 2. Changing `columnMapping` (header content) does not re-render rows, so headers can hold their own state, such as a "check all" checkbox.
 3. If a formatter reads data from outside `contentData`, have `rowUpdater` return a value that changes whenever that data changes for the row. Read the external data in the formatter through a ref if you need a stable `formatter`.
 
-```
-  // The formatter reads checked state from `selection`, which isn't part of the rows' data.
-  // rowUpdater returns a value that changes only when this row's checked state does.
-  const rowUpdater = (row) => (selection[row.id] ? 'checked' : 'unchecked');
+##### When to use `pureRows`
+`pureRows` pays off when **all** of these are true:
+- Many rows are in the DOM at once (the list is not `virtualize`d and is more than a few dozen rows).
+- A single interaction changes the state of a *subset* of rows - typically a "check all" / "select all" control, a bulk action, or a filter toggle that touches some rows but not others.
+- Rows are expensive to render: checkboxes, other form controls, or nested components in the cells.
 
-  <MultiColumnList
-    contentData={rows}
-    formatter={stableFormatter}
-    rowUpdater={rowUpdater}
-    pureRows
-  />
+It is not worth it, and adds a stale-cell risk for no gain, when:
+- The list is `virtualize`d (only a handful of rows render anyway) or is short.
+- Nearly every row changes on every interaction.
+- You cannot easily keep the `formatter` stable, or the cells depend on a lot of outside state that is hard to summarize in a `rowUpdater` value.
+
+##### Example: a selectable list with a "select all" header
+Each row has a checkbox, and the header has a "select all" checkbox. The checked state lives in the parent (`selected`), not in `contentData`. Without `pureRows`, clicking "select all" re-renders every row, even rows that were already checked. With `pureRows`, only the rows whose checked state actually flipped re-render.
+
+```js
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Checkbox, MultiColumnList } from '@folio/stripes/components';
+
+const PermissionsList = ({ permissions }) => {
+  const [selected, setSelected] = useState({}); // { [permission.id]: true }
+
+  // The formatter reads `selected` through a ref, so the formatter object can stay
+  // referentially stable. A new formatter object would re-render every row.
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
+  // setSelected is stable and the updater is functional, so no dependencies are needed.
+  const toggle = useCallback((id) => {
+    setSelected(prev => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const formatter = useMemo(() => ({
+    name: item => item.name,
+    granted: item => (
+      <Checkbox
+        checked={!!selectedRef.current[item.id]}
+        onChange={() => toggle(item.id)}
+      />
+    ),
+  }), [toggle]);
+
+  // `selected` is outside `contentData`, so tell MCL when a row's value changes.
+  // Return a primitive that changes only when *this row's* checked state does.
+  const rowUpdater = item => (selected[item.id] ? 'checked' : 'unchecked');
+
+  const allSelected = permissions.every(p => selected[p.id]);
+
+  const toggleAll = () => {
+    setSelected(
+      allSelected ? {} : Object.fromEntries(permissions.map(p => [p.id, true]))
+    );
+  };
+
+  // Header content is not part of the rows' inputs, so changing it
+  // (here, the checked state of the "select all" box) does not re-render rows.
+  const columnMapping = {
+    name: 'Permission',
+    granted: <Checkbox checked={allSelected} onChange={toggleAll} aria-label="Select all" />,
+  };
+
+  return (
+    <MultiColumnList
+      contentData={permissions}
+      visibleColumns={['name', 'granted']}
+      columnMapping={columnMapping}
+      formatter={formatter}
+      rowUpdater={rowUpdater}
+      pureRows
+    />
+  );
+};
 ```
+
+With 2,000 permissions of which 1,990 are already checked, clicking "select all" re-renders the 10 rows that were unchecked and skips the other 1,990. Clicking a single row's checkbox re-renders that row only.
+
+Notes on the example:
+- `rowUpdater` runs for every row on each render, so keep it cheap. It only needs to return something that differs when the row's output would differ.
+- If a row's output depends on more than one thing, combine them into one string, for example `` `${checked ? 1 : 0}${inherited ? 'i' : ''}` ``. `CapabilitiesGrid` in `stripes-authorization-components` builds one character per action column this way.
+
 ### Formatting Rows
 It's possible to modify the rendered mark-up of rows using the `rowFormatter` prop. If one of these is needed, the best place to start is a fork of [defaultRowFormatter](defaultRowFormatter.js).
 Here's an example that wraps rows in anchor tags instead of the default div:
