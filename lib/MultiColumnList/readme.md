@@ -213,8 +213,8 @@ Each row has a checkbox, and the header has a "select all" checkbox. The checked
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Checkbox, MultiColumnList } from '@folio/stripes/components';
 
-const PermissionsList = ({ permissions }) => {
-  const [selected, setSelected] = useState({}); // { [permission.id]: true }
+const SelectableList = ({ items }) => {
+  const [selected, setSelected] = useState({}); // { [item.id]: true }
 
   // The formatter reads `selected` through a ref, so the formatter object can stay
   // referentially stable. A new formatter object would re-render every row.
@@ -228,7 +228,7 @@ const PermissionsList = ({ permissions }) => {
 
   const formatter = useMemo(() => ({
     name: item => item.name,
-    granted: item => (
+    chosen: item => (
       <Checkbox
         checked={!!selectedRef.current[item.id]}
         onChange={() => toggle(item.id)}
@@ -240,25 +240,25 @@ const PermissionsList = ({ permissions }) => {
   // Return a primitive that changes only when *this row's* checked state does.
   const rowUpdater = item => (selected[item.id] ? 'checked' : 'unchecked');
 
-  const allSelected = permissions.every(p => selected[p.id]);
+  const allSelected = items.every(i => selected[i.id]);
 
   const toggleAll = () => {
     setSelected(
-      allSelected ? {} : Object.fromEntries(permissions.map(p => [p.id, true]))
+      allSelected ? {} : Object.fromEntries(items.map(i => [i.id, true]))
     );
   };
 
   // Header content is not part of the rows' inputs, so changing it
   // (here, the checked state of the "select all" box) does not re-render rows.
   const columnMapping = {
-    name: 'Permission',
-    granted: <Checkbox checked={allSelected} onChange={toggleAll} aria-label="Select all" />,
+    name: 'Name',
+    chosen: <Checkbox checked={allSelected} onChange={toggleAll} aria-label="Select all" />,
   };
 
   return (
     <MultiColumnList
-      contentData={permissions}
-      visibleColumns={['name', 'granted']}
+      contentData={items}
+      visibleColumns={['name', 'chosen']}
       columnMapping={columnMapping}
       formatter={formatter}
       rowUpdater={rowUpdater}
@@ -268,11 +268,11 @@ const PermissionsList = ({ permissions }) => {
 };
 ```
 
-With 2,000 permissions of which 1,990 are already checked, clicking "select all" re-renders the 10 rows that were unchecked and skips the other 1,990. Clicking a single row's checkbox re-renders that row only.
+With 2,000 items of which 1,990 are already checked, clicking "select all" re-renders the 10 rows that were unchecked and skips the other 1,990. Clicking a single row's checkbox re-renders that row only.
 
 Notes on the example:
 - `rowUpdater` runs for every row on each render, so keep it cheap. It only needs to return something that differs when the row's output would differ.
-- If a row's output depends on more than one thing, combine them into one string, for example `` `${checked ? 1 : 0}${inherited ? 'i' : ''}` ``. `CapabilitiesGrid` in `stripes-authorization-components` builds one character per action column this way.
+- If a row's output depends on more than one thing, combine them into one string, for example `` `${checked ? 1 : 0}${inherited ? 'i' : ''}` ``.
 
 ### Formatting Rows
 It's possible to modify the rendered mark-up of rows using the `rowFormatter` prop. If one of these is needed, the best place to start is a fork of [defaultRowFormatter](defaultRowFormatter.js).
