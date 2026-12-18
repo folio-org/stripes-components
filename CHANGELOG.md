@@ -43,7 +43,7 @@
 * Remove tab stop from MCL's outer element. Refs STCOM-1516.
 * Paneset - prevent Pane layouts from being cached if measurement is prevented (measurements could be NaN). Dynamic pane width should account for static widths if the container has a width of 0 at the time of measurement. Refs STCOM-1578.
 * `<InfoPopover>` - trigger button announces its expanded/collapsed state via `aria-expanded` and `aria-haspopup`. Refs STCOM-1526.
-
+* Clean `bell.svg` header fields as specified by Icon's README. Refs STCOM-1585.
 
 ## [13.1.0](https://github.com/folio-org/stripes-components/tree/v13.1.0) (2026-04-14)
 
