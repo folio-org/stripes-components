@@ -34,6 +34,13 @@
   content-visibility: auto;
 }
 
+/* Every column but the last has an explicit width, so the tracks can be resolved from the container
+ * alone. Sizing the table to the container (not its content) keeps percentage tracks relative to the
+ * visible width; it still scrolls horizontally only if the minimum widths genuinely don't fit. */
+.gridTableFit {
+  width: 100%;
+}
+
 .gridHeaderRow,
 .gridBodyRow {
   display: grid;
@@ -46,16 +53,23 @@
   position: sticky;
   top: 0;
   z-index: 2;
+  --row-bg: var(--bg);
+
   font-weight: bold;
+
   background-color: var(--bg);
   border-bottom: 5px solid var(--primary);
 }
 
 .gridBodyRow:nth-child(even) {
+  --row-bg: var(--color-fill-table-row-even);
+
   background-color: var(--color-fill-table-row-even);
 }
 
 .gridBodyRow:nth-child(odd) {
+  --row-bg: var(--color-fill-table-row-odd);
+
   background-color: var(--color-fill-table-row-odd);
 }
 
@@ -75,6 +89,8 @@
 
 /* Selected (active) row. Doubled class beats the odd/even striping above; sticky cells inherit the background. */
 .gridBodyRow.gridSelected {
+  --row-bg: var(--color-fill-current);
+
   color: #fff;
   background-color: var(--color-fill-current);
 
@@ -190,7 +206,9 @@
 .gridCellSticky {
   position: sticky;
   left: 0;
-  background-color: inherit;
+  /* solid page background under the row's own fill, so columns scrolled behind never show through */
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
   z-index: 1;
   box-shadow: 2px 0 4px rgba(0 0 0 / 15%);
 }
@@ -198,7 +216,9 @@
 .gridCellStickyEnd {
   position: sticky;
   right: 0;
-  background-color: inherit;
+  /* solid page background under the row's own fill, so columns scrolled behind never show through */
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
   z-index: 1;
   box-shadow: -2px 0 4px rgba(0 0 0 / 15%);
 }
