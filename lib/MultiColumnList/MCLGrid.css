@@ -50,13 +50,12 @@
 }
 
 .gridHeaderRow {
+  --row-bg: var(--bg);
+
   position: sticky;
   top: 0;
   z-index: 2;
-  --row-bg: var(--bg);
-
   font-weight: bold;
-
   background-color: var(--bg);
   border-bottom: 5px solid var(--primary);
 }
@@ -76,6 +75,16 @@
 /* hover/focus/active treatment shared with the other interactive components */
 .gridInteractive {
   composes: interactionStyles noPointer hasDot focusDotPositionStart from "../sharedStyles/interactionStyles.css";
+}
+
+/* The row's hover/active tint is a ::before overlay behind its cells, so the opaque sticky cells would hide
+ * it. Pass the same fill down for the sticky cells to paint over their own background. */
+.gridInteractive:hover {
+  --row-tint: var(--color-fill-hover);
+}
+
+.gridInteractive:active {
+  --row-tint: var(--color-fill-active);
 }
 
 .gridClickableRow {
@@ -208,7 +217,9 @@
   left: 0;
   /* solid page background under the row's own fill, so columns scrolled behind never show through */
   background-color: var(--bg);
-  background-image: linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
+  background-image:
+    linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)),
+    linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
   z-index: 1;
   box-shadow: 2px 0 4px rgba(0 0 0 / 15%);
 }
@@ -218,7 +229,9 @@
   right: 0;
   /* solid page background under the row's own fill, so columns scrolled behind never show through */
   background-color: var(--bg);
-  background-image: linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
+  background-image:
+    linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)),
+    linear-gradient(var(--row-bg, transparent), var(--row-bg, transparent));
   z-index: 1;
   box-shadow: -2px 0 4px rgba(0 0 0 / 15%);
 }
