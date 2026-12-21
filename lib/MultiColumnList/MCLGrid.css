@@ -215,6 +215,10 @@
   box-shadow: inset 0 -6px 0 0 var(--primary);
 }
 
+.gridDndPlaceholder {
+  grid-column: 1 / -1;
+}
+
 .gridEmptyMessage {
   padding: 1rem;
 }
