@@ -151,6 +151,11 @@
   border-right: 0;
 }
 
+/* columnOverflow: content may extend past the cell's box */
+.gridCell.gridCellOverflow {
+  overflow: visible;
+}
+
 .gridHeaderInner {
   display: flex;
   align-items: center;
