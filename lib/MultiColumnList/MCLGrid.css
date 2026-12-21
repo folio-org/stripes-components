@@ -17,6 +17,9 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+
+  /* lets percentage columns resolve against this visible width (cqw) instead of the max-content table */
+  container-type: inline-size;
 }
 
 .gridPaging {
@@ -39,6 +42,15 @@
  * visible width; it still scrolls horizontally only if the minimum widths genuinely don't fit. */
 .gridTableFit {
   width: 100%;
+}
+
+/* Once the last column is measured, its body cells stop contributing their content's width: in a
+ * max-content-wide table, `1fr` would otherwise grow to the column's widest value and widen the whole table.
+ * The track's measured floor (see buildGridTemplateColumns) keeps the column readable, and it still
+ * stretches into any leftover width. Before measurement the cells stay natural, so they can be measured.
+ */
+.gridTableMeasured .gridBodyRow > .gridCell:nth-last-child(1) {
+  contain: inline-size;
 }
 
 .gridHeaderRow,
@@ -117,6 +129,7 @@
   padding: var(--gutter-static-one-third) var(--gutter-static-two-thirds);
   overflow: hidden;
   min-width: 0;
+  word-break: break-word;
   border-right: 1px solid var(--color-border-p2);
   display: flex;
   align-items: center;
