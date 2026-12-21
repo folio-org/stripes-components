@@ -84,6 +84,14 @@
   background-color: var(--color-fill-table-row-odd);
 }
 
+/* striped={false}: every row takes the plain fill. Same specificity as the striping above, so it comes after
+ * it, and before the selected-row rule so selection still wins. */
+.gridTableUnstriped .gridBodyRow {
+  --row-bg: var(--color-fill-table-row-odd);
+
+  background-color: var(--color-fill-table-row-odd);
+}
+
 /* hover/focus/active treatment shared with the other interactive components */
 .gridInteractive {
   composes: interactionStyles noPointer hasDot focusDotPositionStart from "../sharedStyles/interactionStyles.css";
