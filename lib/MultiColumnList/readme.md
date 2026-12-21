@@ -182,6 +182,98 @@ Efficient performance of MCL depends on rows being "Purely" rendered - no exteri
     return rowData.active ? otherData[rowIndex] : null;
   }
 ```
+
+#### Pure rows (`pureRows`)
+By default, every row re-renders whenever MCL itself re-renders. For lists where every row is in the DOM (not `virtualize`d) and a single interaction changes the state of many cells (e.g. a "check all" header), that is a lot of unnecessary work. Set `pureRows` to render a row only when something that affects it changed:
+- its item in `contentData` (compared by reference),
+- the value returned by `rowUpdater(rowData, rowIndex)` (compared by `Object.is`, so return a primitive such as a short string),
+- whether it is selected,
+- MCL's own layout/state (column widths, etc.) or any of the props that shape rows: `formatter`, `rowFormatter`, `getCellClass`, `rowProps`, `onRowClick`, `columnWidths`, `columnOverflow`, `interactive`, `striped`, `wrapCells`, `stickyFirstColumn`, `stickyLastColumn`, `width`.
+
+When using `pureRows`:
+1. Keep `formatter` (and `rowFormatter`, `rowProps`...) referentially stable, for example with `useMemo`. A new `formatter` object on each render makes every row re-render, just as it does without `pureRows`.
+2. Changing `columnMapping` (header content) does not re-render rows, so headers can hold their own state, such as a "check all" checkbox.
+3. If a formatter reads data from outside `contentData`, have `rowUpdater` return a value that changes whenever that data changes for the row. Read the external data in the formatter through a ref if you need a stable `formatter`.
+
+##### When to use `pureRows`
+`pureRows` pays off when **all** of these are true:
+- Many rows are in the DOM at once (the list is not `virtualize`d and is more than a few dozen rows).
+- A single interaction changes the state of a *subset* of rows - typically a "check all" / "select all" control, a bulk action, or a filter toggle that touches some rows but not others.
+- Rows are expensive to render: checkboxes, other form controls, or nested components in the cells.
+
+It is not worth it, and adds a stale-cell risk for no gain, when:
+- The list is `virtualize`d (only a handful of rows render anyway) or is short.
+- Nearly every row changes on every interaction.
+- You cannot easily keep the `formatter` stable, or the cells depend on a lot of outside state that is hard to summarize in a `rowUpdater` value.
+
+##### Example: a selectable list with a "select all" header
+Each row has a checkbox, and the header has a "select all" checkbox. The checked state lives in the parent (`selected`), not in `contentData`. Without `pureRows`, clicking "select all" re-renders every row, even rows that were already checked. With `pureRows`, only the rows whose checked state actually flipped re-render.
+
+```js
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Checkbox, MultiColumnList } from '@folio/stripes/components';
+
+const SelectableList = ({ items }) => {
+  const [selected, setSelected] = useState({}); // { [item.id]: true }
+
+  // The formatter reads `selected` through a ref, so the formatter object can stay
+  // referentially stable. A new formatter object would re-render every row.
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
+  // setSelected is stable and the updater is functional, so no dependencies are needed.
+  const toggle = useCallback((id) => {
+    setSelected(prev => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const formatter = useMemo(() => ({
+    name: item => item.name,
+    chosen: item => (
+      <Checkbox
+        checked={!!selectedRef.current[item.id]}
+        onChange={() => toggle(item.id)}
+      />
+    ),
+  }), [toggle]);
+
+  // `selected` is outside `contentData`, so tell MCL when a row's value changes.
+  // Return a primitive that changes only when *this row's* checked state does.
+  const rowUpdater = item => (selected[item.id] ? 'checked' : 'unchecked');
+
+  const allSelected = items.every(i => selected[i.id]);
+
+  const toggleAll = () => {
+    setSelected(
+      allSelected ? {} : Object.fromEntries(items.map(i => [i.id, true]))
+    );
+  };
+
+  // Header content is not part of the rows' inputs, so changing it
+  // (here, the checked state of the "select all" box) does not re-render rows.
+  const columnMapping = {
+    name: 'Name',
+    chosen: <Checkbox checked={allSelected} onChange={toggleAll} aria-label="Select all" />,
+  };
+
+  return (
+    <MultiColumnList
+      contentData={items}
+      visibleColumns={['name', 'chosen']}
+      columnMapping={columnMapping}
+      formatter={formatter}
+      rowUpdater={rowUpdater}
+      pureRows
+    />
+  );
+};
+```
+
+With 2,000 items of which 1,990 are already checked, clicking "select all" re-renders the 10 rows that were unchecked and skips the other 1,990. Clicking a single row's checkbox re-renders that row only.
+
+Notes on the example:
+- `rowUpdater` runs for every row on each render, so keep it cheap. It only needs to return something that differs when the row's output would differ.
+- If a row's output depends on more than one thing, combine them into one string, for example `` `${checked ? 1 : 0}${inherited ? 'i' : ''}` ``.
+
 ### Formatting Rows
 It's possible to modify the rendered mark-up of rows using the `rowFormatter` prop. If one of these is needed, the best place to start is a fork of [defaultRowFormatter](defaultRowFormatter.js).
 Here's an example that wraps rows in anchor tags instead of the default div:
