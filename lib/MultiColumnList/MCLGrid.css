@@ -107,11 +107,6 @@
   --row-tint: var(--color-fill-active);
 }
 
-.gridClickableRow {
-  cursor: pointer;
-  outline: none;
-}
-
 .gridBodyRow:focus-within {
   z-index: 2;
 }
