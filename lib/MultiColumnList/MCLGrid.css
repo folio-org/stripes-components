@@ -37,20 +37,16 @@
   content-visibility: auto;
 }
 
-/* Every column but the last has an explicit width, so the tracks can be resolved from the container
+/* Every column has an explicit width, so the tracks can be resolved from the container
  * alone. Sizing the table to the container (not its content) keeps percentage tracks relative to the
  * visible width; it still scrolls horizontally only if the minimum widths genuinely don't fit. */
 .gridTableFit {
   width: 100%;
-}
 
-/* Once the last column is measured, its body cells stop contributing their content's width: in a
- * max-content-wide table, `1fr` would otherwise grow to the column's widest value and widen the whole table.
- * The track's measured floor (see buildGridTemplateColumns) keeps the column readable, and it still
- * stretches into any leftover width. Before measurement the cells stay natural, so they can be measured.
- */
-.gridTableMeasured .gridBodyRow > .gridCell:nth-last-child(1) {
-  contain: inline-size;
+  /* `content-visibility: auto` applies paint containment, which clips anything that overflows the table's
+   * box, and clipped content can't be scrolled to. So when the tracks' minimum widths don't fit the
+   * container, the table itself has to grow to their sum for the scroll wrapper to scroll horizontally. */
+  min-width: min-content;
 }
 
 .gridHeaderRow,
@@ -66,7 +62,7 @@
 
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3; /* above the body rows, including a focused row (z-index: 2) */
   font-weight: bold;
   background-color: var(--bg);
   border-bottom: 5px solid var(--primary);
