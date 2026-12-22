@@ -154,8 +154,14 @@
   width: 100%;
 }
 
+/* The label may wrap onto more lines when its column is narrow, but only at typical break points (spaces,
+ * hyphens), never in the middle of a word: a column is never narrower than its longest word. This overrides
+ * the cell's own break-anywhere behavior. The sort indicator beside it (below) never shrinks or wraps. */
 .gridHeaderContent {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .gridSortIndicatorSpace {
