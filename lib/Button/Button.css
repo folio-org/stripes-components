@@ -7,10 +7,8 @@
   --link-color-hover: #23385a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --link-color-hover: #c5d8f7;
-  }
+html[data-color-scheme="dark"] {
+  --link-color-hover: #c5d8f7;
 }
 
 .button {
@@ -249,7 +247,7 @@
     background-color: #ccc;
     border-color: #ccc;
 
-    @media (prefers-color-scheme: dark) {
+    html[data-color-scheme="dark"] & {
       background-color: #555;
       border-color: #555;
     }

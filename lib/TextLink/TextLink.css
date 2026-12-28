@@ -15,12 +15,10 @@
   --link-box-shadow-current: 0 0 0 1px currentcolor;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --link-border-color-default: #3a4a66;
-    --link-color-hover: #c5d8f7;
-    --link-border-color-focus: #8ab4f8;
-  }
+html[data-color-scheme="dark"] {
+  --link-border-color-default: #3a4a66;
+  --link-color-hover: #c5d8f7;
+  --link-border-color-focus: #8ab4f8;
 }
 
 .root {

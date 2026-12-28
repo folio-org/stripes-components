@@ -12,7 +12,7 @@
   background-color: rgba(0 0 0 / 85%);
   color: #fff;
 
-  @media (prefers-color-scheme: dark) {
+  html[data-color-scheme="dark"] & {
     background-color: rgba(255 255 255 / 90%);
     color: #000;
   }
