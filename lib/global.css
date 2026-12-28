@@ -42,8 +42,15 @@ html {
     "MS PGothic",
     sans-serif;
   color: var(--color-text);
+  background-color: var(--bg);
+  color-scheme: light;
   letter-spacing: 0.04em;
   -webkit-font-smoothing: antialiased;
+}
+
+html[data-color-scheme="dark"],
+html[data-color-scheme="dark"] body {
+  color-scheme: dark;
 }
 
 @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
