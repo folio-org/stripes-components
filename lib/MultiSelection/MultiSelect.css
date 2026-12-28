@@ -141,7 +141,6 @@
 
 .mobileBackdrop {
   background-color: rgba(0 0 0 / 20%);
-
   html[data-color-scheme="dark"] & {
     background-color: rgba(0 0 0 / 50%);
   }
