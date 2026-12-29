@@ -109,11 +109,7 @@
   height: 100%;
   display: flex;
   justify-content: center;
-  background-color: rgba(0 0 0 / 20%);
-
-  html[data-color-scheme="dark"] & {
-    background-color: rgba(0 0 0 / 50%);
-  }
+  background-color: light-dark(rgba(0 0 0 / 20%), rgba(0 0 0 / 50%));
   padding-top: 48px;
   align-items: flex-start;
   pointer-events: all;

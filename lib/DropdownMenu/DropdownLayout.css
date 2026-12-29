@@ -29,11 +29,7 @@
   }
 
   &.secondary {
-    background-color: rgba(0 0 0 / 3%);
-
-    html[data-color-scheme="dark"] & {
-      background-color: rgba(255 255 255 / 5%);
-    }
+    background-color: light-dark(rgba(0 0 0 / 3%), rgba(255 255 255 / 5%));
   }
 
   &.fill {

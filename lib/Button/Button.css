@@ -4,11 +4,7 @@
 * Default styling
 */
 :root {
-  --link-color-hover: #23385a;
-}
-
-html[data-color-scheme="dark"] {
-  --link-color-hover: #c5d8f7;
+  --link-color-hover: light-dark(#23385a, #c5d8f7);
 }
 
 .button {
@@ -244,13 +240,8 @@ html[data-color-scheme="dark"] {
   }
 
   &[disabled], &[aria-disabled="true"] {
-    background-color: #ccc;
-    border-color: #ccc;
-
-    html[data-color-scheme="dark"] & {
-      background-color: #555;
-      border-color: #555;
-    }
+    background-color: light-dark(#ccc, #555);
+    border-color: light-dark(#ccc, #555);
     color: var(--color-text);
     transition: opacity ease-in-out 500ms;
     pointer-events: none;

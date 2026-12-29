@@ -140,10 +140,7 @@
 }
 
 .mobileBackdrop {
-  background-color: rgba(0 0 0 / 20%);
-  html[data-color-scheme="dark"] & {
-    background-color: rgba(0 0 0 / 50%);
-  }
+  background-color: light-dark(rgba(0 0 0 / 20%), rgba(0 0 0 / 50%));
   width: 100vw;
   height: 100vh;
   position: absolute;

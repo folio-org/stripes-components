@@ -15,11 +15,7 @@
 .cursor {
   height: 100%;
   width: 1px;
-  border-right: 2px dashed rgba(0 0 0 / 20%);
-
-  html[data-color-scheme="dark"] & {
-    border-right: 2px dashed rgba(255 255 255 / 20%);
-  }
+  border-right: 2px dashed light-dark(rgba(0 0 0 / 20%), rgba(255 255 255 / 20%));
   align-self: stretch;
 }
 
@@ -34,11 +30,7 @@
 
   &:hover,
   &.active {
-    background-color: rgba(0 0 0 / 10%);
-
-    html[data-color-scheme="dark"] & {
-      background-color: rgba(255 255 255 / 10%);
-    }
+    background-color: light-dark(rgba(0 0 0 / 10%), rgba(255 255 255 / 10%));
   }
 }
 
